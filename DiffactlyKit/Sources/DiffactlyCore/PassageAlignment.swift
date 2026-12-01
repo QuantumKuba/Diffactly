@@ -115,12 +115,31 @@ public enum PassageAlignment {
 
     private static func sentences(in text: NSString) -> [NSRange] {
         var out: [NSRange] = []
+        #if canImport(Darwin)
         text.enumerateSubstrings(in: NSRange(location: 0, length: text.length), options: [.bySentences, .substringNotRequired]) { _, range, _, _ in
             let core = trimmed(range, in: text)
             if core.length > 0 { out.append(core) }
         }
+        #else
+        // shortcut: corelibs Foundation has no sentence enumeration; end punctuation
+        // (plus closing quotes/brackets) before whitespace, or a line break, ends a sentence.
+        var start = 0
+        sentenceEnd.enumerateMatches(in: text as String, range: NSRange(location: 0, length: text.length)) { match, _, _ in
+            guard let match else { return }
+            let end = NSMaxRange(match.range)
+            let core = trimmed(NSRange(location: start, length: end - start), in: text)
+            if core.length > 0 { out.append(core) }
+            start = end
+        }
+        let tail = trimmed(NSRange(location: start, length: text.length - start), in: text)
+        if tail.length > 0 { out.append(tail) }
+        #endif
         return out
     }
+
+    #if !canImport(Darwin)
+    private static let sentenceEnd = try! NSRegularExpression(pattern: #"[.!?]+["'”’)\]]*\s+|\n+"#)
+    #endif
 
     /// The selection starts where a sentence starts and ends where one ends.
     private static func coversWholeSentences(_ range: NSRange, in text: NSString) -> Bool {

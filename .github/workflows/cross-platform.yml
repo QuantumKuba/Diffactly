@@ -1,0 +1,123 @@
+name: Cross-platform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  parity:
+    name: Feature parity (macOS ↔ Windows/Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the tracker
+        run: node --test scripts/parity.test.mjs
+      - name: Changes still to port
+        # Warnings, not a failure: a change may land on one app first and be ported later.
+        run: node scripts/parity.mjs check --summary "$GITHUB_STEP_SUMMARY"
+
+  core:
+    name: Core and CLI (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Swift (Windows)
+        if: runner.os == 'Windows'
+        uses: compnerd/gha-setup-swift@main
+        with:
+          branch: swift-6.1.2-release
+          tag: 6.1.2-RELEASE
+      - name: Install Swift (Linux)
+        if: runner.os == 'Linux'
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.1"
+      - name: Test DiffactlyCore
+        run: swift test --package-path DiffactlyKit
+      - name: CLI smoke test
+        shell: bash
+        run: |
+          swift build --package-path DiffactlyKit --product diffactly
+          bin="$(swift build --package-path DiffactlyKit --show-bin-path)/diffactly"
+          printf 'a\nb\n' > left.txt; printf 'a\nc\n' > right.txt
+          set +e; "$bin" left.txt right.txt; code=$?; set -e
+          test "$code" = 1
+          echo '{"id":1,"method":"tells","params":{"text":"We delve into it."}}' | "$bin" rpc | grep -q '"result"'
+
+  desktop:
+    name: Desktop app (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Swift (Windows)
+        if: runner.os == 'Windows'
+        uses: compnerd/gha-setup-swift@main
+        with:
+          branch: swift-6.1.2-release
+          tag: 6.1.2-RELEASE
+      - name: Install Swift (Linux)
+        if: runner.os == 'Linux'
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm ci
+      - name: Type-check
+        working-directory: desktop
+        run: npm run typecheck
+      - name: Build engine and app
+        working-directory: desktop
+        run: |
+          npm run engine
+          npm run build
+      - name: Engine protocol tests
+        working-directory: desktop
+        run: npm test
+      - name: Smoke test (Linux)
+        if: runner.os == 'Linux'
+        working-directory: desktop
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb
+          DIFFACTLY_SCREENSHOT=smoke.png xvfb-run -a npx electron . --no-sandbox
+          test -s smoke.png
+          xvfb-run -a node test/behaviour.mjs --no-sandbox
+      - name: Smoke test (Windows)
+        if: runner.os == 'Windows'
+        working-directory: desktop
+        shell: bash
+        run: |
+          DIFFACTLY_SCREENSHOT=smoke.png npx electron .
+          test -s smoke.png
+          node test/behaviour.mjs
+      - name: Package
+        working-directory: desktop
+        run: npx electron-builder --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diffactly-${{ runner.os }}
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+            desktop/smoke.png

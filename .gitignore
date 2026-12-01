@@ -4,3 +4,4 @@ DiffactlyKit/.build/
 DiffactlyKit/.swiftpm/
 xcuserdata/
 .DS_Store
+parity/PENDING.md

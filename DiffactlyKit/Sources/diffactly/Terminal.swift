@@ -1,4 +1,7 @@
 import Foundation
+#if os(Windows)
+import WinSDK
+#endif
 
 /// ANSI styling that switches itself off when colour is disabled.
 struct Style {
@@ -40,7 +43,13 @@ struct Style {
 }
 
 enum Terminal {
-    static var isTTY: Bool { isatty(STDOUT_FILENO) == 1 }
+    static var isTTY: Bool {
+        #if os(Windows)
+        return _isatty(_fileno(stdout)) != 0
+        #else
+        return isatty(STDOUT_FILENO) == 1
+        #endif
+    }
 
     static func colorEnabled(_ mode: ColorMode) -> Bool {
         switch mode {
@@ -57,8 +66,16 @@ enum Terminal {
     }
 
     static var width: Int {
+        #if os(Windows)
+        var info = CONSOLE_SCREEN_BUFFER_INFO()
+        if GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info) {
+            let cols = Int(info.srWindow.Right - info.srWindow.Left) + 1
+            if cols >= 40 { return cols }
+        }
+        #else
         var w = winsize()
-        if ioctl(STDOUT_FILENO, TIOCGWINSZ, &w) == 0, w.ws_col >= 40 { return Int(w.ws_col) }
+        if ioctl(STDOUT_FILENO, UInt(TIOCGWINSZ), &w) == 0, w.ws_col >= 40 { return Int(w.ws_col) }
+        #endif
         if let cols = ProcessInfo.processInfo.environment["COLUMNS"].flatMap(Int.init), cols >= 40 { return cols }
         return 120
     }

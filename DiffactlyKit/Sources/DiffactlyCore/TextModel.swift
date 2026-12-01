@@ -16,7 +16,8 @@ struct SideText {
         }
         // Split on the scalar level: Swift treats "\r\n" as one Character, so a
         // Character-based split would never break CRLF lines.
-        var parts = text.components(separatedBy: "\n")
+        // (Linux Foundation's `components(separatedBy:)` is Character-based too.)
+        var parts = text.unicodeScalars.split(separator: "\n", omittingEmptySubsequences: false).map { String($0) }
         hasTrailingNewline = parts.count > 1 && parts.last == ""
         if hasTrailingNewline { parts.removeLast() }
         var crlf = false
