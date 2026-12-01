@@ -107,9 +107,9 @@ jobs:
         working-directory: desktop
         run: |
           sudo apt-get update && sudo apt-get install -y xvfb
-          DIFFACTLY_SCREENSHOT=smoke.png xvfb-run -a npx electron . --no-sandbox
+          DIFFACTLY_SCREENSHOT=smoke.png xvfb-run -a npx electron . --no-sandbox --disable-gpu
           test -s smoke.png
-          xvfb-run -a node test/behaviour.mjs --no-sandbox
+          xvfb-run -a node test/behaviour.mjs --no-sandbox --disable-gpu
       - name: Smoke test (Windows)
         if: runner.os == 'Windows'
         working-directory: desktop
