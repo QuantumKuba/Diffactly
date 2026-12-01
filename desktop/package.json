@@ -1,7 +1,7 @@
 {
   "name": "diffactly-desktop",
   "productName": "Diffactly",
-  "version": "1.0.0",
+  "version": "3.4.0",
   "description": "Accurate text diffs with optional AI writing tools, for Windows and Linux",
   "author": "QuantumKuba",
   "license": "MIT",
