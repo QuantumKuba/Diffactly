@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// The wire protocol a provider speaks. Most local servers and OpenRouter use
 /// the OpenAI chat-completions shape; Anthropic and Google have their own.

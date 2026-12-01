@@ -1,0 +1,68 @@
+{
+  "$comment": "Pairs each feature's macOS files with its Windows/Linux (desktop/) files. scripts/parity.mjs uses it to say where a change has to be reproduced. Patterns: * = any characters except /, ** = anything. Add new files here when you create them.",
+  "platforms": {
+    "mac": ["Diffactly/**", "DiffactlyAppTests/**", "Diffactly.xcodeproj/**"],
+    "desktop": ["desktop/**"]
+  },
+  "shared": {
+    "$comment": "Used by both apps as is: a change here needs no port. If DiffactlyCore's public API changes, the desktop app only sees it once it is exposed in RPC.swift and desktop/src/renderer/lib/engine.ts.",
+    "paths": ["DiffactlyKit/**", "assets/**", "README.md", "LICENSE", "scripts/**", ".github/**", "parity/**", "AGENTS.md", "CLAUDE.md", ".claude/**", ".gitignore"]
+  },
+  "areas": {
+    "comparison": {
+      "title": "Comparison core: texts, options, editors, split/unified views, toolbar, status bar, menus",
+      "mac": ["Diffactly/Models/DiffDocument.swift", "Diffactly/Views/ContentView.swift", "Diffactly/Views/DiffToolbar.swift", "Diffactly/Views/DiffOutputView.swift", "Diffactly/Views/CodeEditor.swift", "Diffactly/Views/EditableSplitTitle.swift", "Diffactly/Views/DiffPalette.swift", "DiffactlyAppTests/DiffactlyAppTests.swift", "DiffactlyAppTests/EditorSelectionTests.swift"],
+      "desktop": ["desktop/src/renderer/model/DiffDocument.ts", "desktop/src/renderer/views/EditorPane.tsx", "desktop/src/renderer/views/CodeEditor.tsx", "desktop/src/renderer/views/DiffOutputView.tsx", "desktop/src/renderer/views/Toolbar.tsx", "desktop/src/renderer/views/StatusBar.tsx", "desktop/src/renderer/views/EditableTitle.tsx", "desktop/src/renderer/views/Sheets.tsx", "desktop/src/renderer/views/ui.tsx", "desktop/src/renderer/app/App.tsx", "desktop/src/renderer/app/commands.ts", "desktop/src/renderer/app/extensions.ts", "desktop/src/renderer/lib/**", "desktop/src/renderer/styles.css", "desktop/src/main/menu.ts", "desktop/test/engine.test.mjs"]
+    },
+    "search": {
+      "title": "Find bar and search",
+      "mac": ["Diffactly/Models/SearchModel.swift", "Diffactly/Views/SearchBarView.swift", "DiffactlyAppTests/SearchTests.swift"],
+      "desktop": ["desktop/src/renderer/model/SearchModel.ts", "desktop/src/renderer/views/SearchBar.tsx"]
+    },
+    "windows-and-tabs": {
+      "title": "App, windows, tabs, opening files",
+      "mac": ["Diffactly/App/DiffactlyApp.swift", "Diffactly/App/WindowTabs.swift", "Diffactly/App/TabRenaming.swift", "Diffactly/App/DocumentRouter.swift", "Diffactly/View Modifiers/**", "DiffactlyAppTests/TabRenamingTests.swift"],
+      "desktop": ["desktop/src/renderer/app/WindowModel.ts", "desktop/src/renderer/app/App.tsx", "desktop/src/renderer/main.tsx", "desktop/src/main/main.ts", "desktop/src/main/menu.ts", "desktop/src/main/preload.ts"]
+    },
+    "appearance-and-updates": {
+      "title": "Appearance (Auto/Dark/Light), About, update checker",
+      "mac": ["Diffactly/Models/AppearanceManager.swift", "Diffactly/Models/AppearanceMode.swift", "Diffactly/Resources/UpdateChecker.swift", "Diffactly/Views/MenuBarView.swift", "DiffactlyAppTests/AppearanceTests.swift"],
+      "desktop": ["desktop/src/renderer/model/Appearance.ts", "desktop/src/renderer/model/UpdateChecker.ts", "desktop/src/renderer/views/AboutSheets.tsx"]
+    },
+    "insights": {
+      "title": "Insights panel",
+      "mac": ["Diffactly/Views/InsightsPanel.swift"],
+      "desktop": ["desktop/src/renderer/views/InsightsPanel.tsx"]
+    },
+    "ai": {
+      "title": "AI sheet, providers and settings, rewrite runner, reference documents",
+      "mac": ["Diffactly/Models/AIStore.swift", "Diffactly/Models/RewriteRunner.swift", "Diffactly/Models/RewriteSession.swift", "Diffactly/Models/ReferenceLibrary.swift", "Diffactly/Views/AISettingsView.swift", "Diffactly/Views/RewriteSheet.swift", "Diffactly/Views/RewriteControls.swift", "Diffactly/Views/VersionSwitcher.swift", "Diffactly/Views/ReferenceDocumentsSection.swift", "DiffactlyAppTests/AIRewriteTests.swift"],
+      "desktop": ["desktop/src/renderer/model/AIStore.ts", "desktop/src/renderer/model/RewriteRunner.ts", "desktop/src/renderer/model/RewriteSession.ts", "desktop/src/renderer/model/ReferenceLibrary.ts", "desktop/src/renderer/views/AISettingsView.tsx", "desktop/src/renderer/views/RewriteSheet.tsx", "desktop/src/renderer/views/RewriteControls.tsx", "desktop/src/renderer/views/VersionSwitcher.tsx", "desktop/src/renderer/views/ReferenceDocumentsSection.tsx", "desktop/src/renderer/app/AIFeature.ts"]
+    },
+    "suggestions": {
+      "title": "Inline AI suggestions and accepted-rewrite history",
+      "mac": ["Diffactly/Models/AISuggestion.swift", "Diffactly/Models/SuggestionSetup.swift", "Diffactly/Models/RewriteHistory.swift", "Diffactly/Views/SuggestionCard.swift", "Diffactly/Views/SuggestionSetupView.swift", "Diffactly/Views/SuggestionText.swift", "Diffactly/Views/RewriteHistoryCard.swift", "DiffactlyAppTests/SuggestionTests.swift", "DiffactlyAppTests/RefinementTests.swift", "DiffactlyAppTests/HistoryAndLinkTests.swift"],
+      "desktop": ["desktop/src/renderer/model/AISuggestion.ts", "desktop/src/renderer/model/SuggestionSetup.ts", "desktop/src/renderer/model/RewriteHistory.ts", "desktop/src/renderer/model/Cards.ts", "desktop/src/renderer/views/SuggestionCard.tsx", "desktop/src/renderer/views/SuggestionSetupView.tsx", "desktop/src/renderer/views/SuggestionText.tsx", "desktop/src/renderer/views/RewriteHistoryCard.tsx", "desktop/src/renderer/app/SuggestionsFeature.tsx", "desktop/test/behaviour/suggestions.js"]
+    },
+    "comments": {
+      "title": "Inline comments",
+      "mac": ["Diffactly/Models/TextComment.swift", "Diffactly/Views/CommentPopover.swift", "Diffactly/Views/CommentsList.swift", "DiffactlyAppTests/CommentTests.swift"],
+      "desktop": ["desktop/src/renderer/model/TextComment.ts", "desktop/src/renderer/views/CommentPopover.tsx", "desktop/src/renderer/views/CommentsList.tsx", "desktop/test/behaviour/comments.js"]
+    },
+    "source-marks-and-links": {
+      "title": "AI source highlights and passage links",
+      "mac": ["Diffactly/Models/SourceMarks.swift", "Diffactly/Models/PassageLinks.swift", "DiffactlyAppTests/SourceMarkTests.swift"],
+      "desktop": ["desktop/src/renderer/model/SourceMarks.ts", "desktop/src/renderer/model/PassageLinks.ts", "desktop/src/renderer/model/PassageTracker.ts", "desktop/src/renderer/views/SourceMarksView.tsx", "desktop/src/renderer/views/PassageLinksView.tsx", "desktop/test/behaviour/insights-marks-links.js"]
+    },
+    "sessions": {
+      "title": "Saved sessions (.diffactly), recents, autosave — keep the on-disk format identical on both",
+      "mac": ["Diffactly/Models/SessionArchive.swift", "Diffactly/Models/SessionCapture.swift", "Diffactly/App/SessionController.swift", "DiffactlyAppTests/SessionTests.swift"],
+      "desktop": ["desktop/src/renderer/model/SessionArchive.ts", "desktop/src/renderer/model/SessionCapture.ts", "desktop/src/renderer/app/SessionController.ts", "desktop/src/renderer/views/SessionMenu.tsx", "desktop/src/main/sessions.ts", "desktop/test/behaviour/sessions.js"]
+    },
+    "packaging": {
+      "title": "Platform packaging and build (usually nothing to port)",
+      "mac": ["Diffactly/Info.plist", "Diffactly/Diffactly.entitlements", "Diffactly/Resources/Assets.xcassets/**", "Diffactly/Preview Content/**", "Diffactly.xcodeproj/**"],
+      "desktop": ["desktop/package.json", "desktop/package-lock.json", "desktop/electron-builder.yml", "desktop/build.mjs", "desktop/scripts/**", "desktop/resources/**", "desktop/tsconfig.json", "desktop/.gitignore", "desktop/test/behaviour.mjs", "desktop/test/smoke.sh", "desktop/src/main/engine.ts", "desktop/src/renderer/index.html", "desktop/src/renderer/features.ts"]
+    }
+  }
+}

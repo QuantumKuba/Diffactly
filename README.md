@@ -4,16 +4,16 @@
 
 <h1 align="center">Diffactly</h1>
 
-<p align="center"><b>A free, fast, native macOS diff checker, with optional AI writing tools.</b></p>
+<p align="center"><b>A free, fast diff checker for macOS, Windows and Linux, with optional AI writing tools.</b></p>
 
-Compare code, configs and documents with accurate line, word and character diffs, moved-block detection and live highlighting as you type. Keep several comparisons open in tabs and search both sides at once. When the writing itself needs work, bring your own AI model to humanize or rewrite a text, rewrite one passage in context, or summarize what changed. It works with OpenAI, Anthropic, Gemini and OpenRouter, or locally with Ollama, LM Studio and other servers on your Mac.
+Compare code, configs and documents with accurate line, word and character diffs, moved-block detection and live highlighting as you type. Keep several comparisons open in tabs and search both sides at once. When the writing itself needs work, bring your own AI model to humanize or rewrite a text, rewrite one passage in context, or summarize what changed. It works with OpenAI, Anthropic, Gemini and OpenRouter, or locally with Ollama, LM Studio and other servers on your own computer.
 
-Diffactly is a free, open-source alternative to FileMerge, Kaleidoscope, Beyond Compare and online tools like Diffchecker: your text never has to leave your Mac to be compared.
+Diffactly is a free, open-source alternative to FileMerge, Kaleidoscope, Beyond Compare and online tools like Diffchecker: your text never has to leave your computer to be compared.
 
 ## ✨ What's new
 
 - **Sessions (⌘S)**: save a window's tabs as a `.diffactly` session wherever you like, such as next to your paper. It keeps both texts of every tab, their names and view settings, comments, AI-source highlights, pending suggestions with all their versions, the AI sheet's settings and every rewrite and summary version, and the attached reference documents. Once saved it saves itself as you work, and it comes back after a relaunch or from File ▸ Open Recent Session
-- **AI writing tools (optional)**: rewrite or humanize either text, blend both into one, rewrite just a selected passage so it still fits the document around it, or get a plain-language summary of the differences. Attach reference documents (say, the rest of a paper) for background. AI stays off until you add a provider in Settings, and with a local server nothing leaves your Mac
+- **AI writing tools (optional)**: rewrite or humanize either text, blend both into one, rewrite just a selected passage so it still fits the document around it, or get a plain-language summary of the differences. Attach reference documents (say, the rest of a paper) for background. AI stays off until you add a provider in Settings, and with a local server nothing leaves your computer
 - **Tabs**: the tab bar is there from the first window, so the + (or ⌘T) opens another comparison right next to it. Tabs are named after their files, can be renamed with ⇧⌘R, and ⌘1–⌘9 jump between them
 - **Find (⌘F)**: search the original, the changed text or both, with regex, whole-word and case options, and step through matches with ⌘G / ⇧⌘G, even inside collapsed unchanged lines
 - **Connector ribbons**: the split view links moved paragraphs across the two sides and shows where a paragraph was split in two or two were merged
@@ -86,7 +86,21 @@ Exit status follows `diff`: `0` same, `1` different, `2` trouble. Run `diffactly
 
 ## 💻 Get it
 
-Download the .app from the [releases](https://github.com/QuantumKuba/Diffactly/releases) page, or build it yourself by opening `Diffactly.xcodeproj` in Xcode.
+**macOS:** download the .app from the [releases](https://github.com/QuantumKuba/Diffactly/releases) page, or build it yourself by opening `Diffactly.xcodeproj` in Xcode.
+
+**Windows and Linux:** download the installer (`.exe`) or the `.AppImage` / `.deb` from the [releases](https://github.com/QuantumKuba/Diffactly/releases) page. This version, in `desktop/`, has the same features as the Mac app. It's an Electron app that runs the same Swift diff engine (`DiffactlyCore`) as a helper process, so comparisons, AI-tell scans and prompts match the Mac app exactly. Shortcuts use Ctrl where the Mac uses ⌘. The Mac's ⌃⌘ shortcuts (views, next/previous change) are Ctrl+Alt, and Find Next is F3. API keys are stored encrypted with the system keystore (Windows DPAPI, or libsecret/KWallet on Linux), and sessions are ordinary `.diffactly` folders that both versions can open.
+
+To build it yourself you need [Swift](https://www.swift.org/install/) 6.1 or later and Node.js 22:
+
+```sh
+cd desktop
+npm ci
+npm run engine      # builds the Swift engine (desktop/engine/)
+npm start           # runs the app
+npm run dist        # makes the installer for this OS in desktop/release/
+```
+
+The `.deb` also puts the `diffactly` CLI on your PATH. On Windows, `scripts\install-cli.ps1` builds and installs it, or you can add `<install folder>\resources\bin` to PATH. `diffactly --gui` opens the comparison in the desktop app on every system.
 
 Found a bug? Please [report it](https://github.com/QuantumKuba/Diffactly/issues).
 
@@ -99,6 +113,8 @@ We welcome contributions! Here's how you can help:
 3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
 4. Push to the branch (`git push origin feature/AmazingFeature`)
 5. Open a Pull Request
+
+Diffactly has a macOS app (`Diffactly/`) and a Windows/Linux app (`desktop/`) with the same features. A change made in only one of them is tracked until it's ported to the other: run `node scripts/parity.mjs` to see what's pending, and see [AGENTS.md](AGENTS.md) for how to port a change (it works as a brief for AI coding agents too).
 
 Please ensure your PR:
 

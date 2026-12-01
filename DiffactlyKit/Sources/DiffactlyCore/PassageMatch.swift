@@ -63,7 +63,7 @@ public enum PassageMatch {
         guard !lines.isEmpty else { return nil }
 
         let sorted = lines.sorted()
-        let otherLines = otherText.components(separatedBy: "\n")
+        let otherLines = otherText.unicodeScalars.split(separator: "\n", omittingEmptySubsequences: false).map { String($0) }
         var runs: [[String]] = []
         var previous = Int.min
         for number in sorted where number >= 1 && number <= otherLines.count {

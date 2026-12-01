@@ -1,0 +1,42 @@
+{
+  "name": "diffactly-desktop",
+  "productName": "Diffactly",
+  "version": "1.0.0",
+  "description": "Accurate text diffs with optional AI writing tools, for Windows and Linux",
+  "author": "QuantumKuba",
+  "license": "MIT",
+  "homepage": "https://github.com/QuantumKuba/Diffactly",
+  "main": "dist/main.js",
+  "private": true,
+  "scripts": {
+    "engine": "node scripts/build-engine.mjs",
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "start": "npm run build && electron .",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "dist": "npm run engine && npm run build && electron-builder --publish never",
+    "test:app": "node test/behaviour.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.8",
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "electron": "45.3.2",
+    "electron-builder": "26.0.12",
+    "esbuild": "0.25.10",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.9.0",
+    "@codemirror/search": "6.5.11",
+    "@codemirror/state": "6.5.2",
+    "@codemirror/view": "6.38.6",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "allowScripts": {
+    "esbuild@0.25.10": true,
+    "electron@45.3.2": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

@@ -28,7 +28,7 @@ func readInput(_ path: String) -> Input {
     let data: Data
     if path == "-" {
         data = FileHandle.standardInput.readDataToEndOfFile()
-    } else if path == "/dev/null" {
+    } else if path == "/dev/null" || path == "NUL" {
         data = Data()
     } else {
         guard let d = FileManager.default.contents(atPath: path) else {
@@ -79,12 +79,13 @@ func transformed(_ text: String, _ transforms: [TextTransform]) -> String {
 
 func openInDiffactly(_ left: Input, _ right: Input, leftPath: String, rightPath: String) -> Never {
     func materialise(_ input: Input, _ path: String, _ name: String) -> String {
-        if path != "-" && path != "/dev/null" { return path }
+        if path != "-" && path != "/dev/null" && path != "NUL" { return path }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("diffactly-\(UUID().uuidString.prefix(8))-\(name)")
         FileManager.default.createFile(atPath: url.path, contents: input.data)
         return url.path
     }
     let paths = [materialise(left, leftPath, "original.txt"), materialise(right, rightPath, "changed.txt")]
+    #if os(macOS)
     for attempt in [["-b", "Minimal.Diffactly"], ["-a", "Diffactly"]] {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/open")
@@ -97,6 +98,38 @@ func openInDiffactly(_ left: Input, _ right: Input, leftPath: String, rightPath:
         } catch {}
     }
     fail("could not open Diffactly.app — is it installed?")
+    #else
+    for app in desktopAppCandidates() where FileManager.default.isExecutableFile(atPath: app) {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: app)
+        p.arguments = paths
+        p.standardOutput = FileHandle.nullDevice
+        p.standardError = FileHandle.nullDevice
+        if (try? p.run()) != nil { exit(0) }
+    }
+    fail("could not find the Diffactly desktop app — install it, or set DIFFACTLY_APP to its executable")
+    #endif
+}
+
+/// Where the desktop app may be: next to this tool inside the app (resources/bin),
+/// on PATH, or in the installers' default folders.
+func desktopAppCandidates() -> [String] {
+    let env = ProcessInfo.processInfo.environment
+    var out: [String] = []
+    if let app = env["DIFFACTLY_APP"] { out.append(app) }
+    let me = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+    let appDir = me.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    #if os(Windows)
+    out.append(appDir.appendingPathComponent("Diffactly.exe").path)
+    for base in [env["LOCALAPPDATA"].map { $0 + "\\Programs" }, env["ProgramFiles"]].compactMap({ $0 }) {
+        out.append(base + "\\Diffactly\\Diffactly.exe")
+    }
+    #else
+    out.append(appDir.appendingPathComponent("diffactly-desktop").path)
+    for dir in (env["PATH"] ?? "").split(separator: ":") { out.append("\(dir)/diffactly-desktop") }
+    out += ["/opt/Diffactly/diffactly-desktop", "/usr/bin/diffactly-desktop"]
+    #endif
+    return out
 }
 
 // MARK: - Folder comparison
@@ -208,8 +241,11 @@ func runGitDriver(_ args: [String]) -> Never {
 
 // MARK: - Main
 
+#if !os(Windows)
 signal(SIGPIPE, SIG_DFL)
+#endif
 let arguments = Array(CommandLine.arguments.dropFirst())
+if arguments.first == "rpc" { runRPC() }
 if arguments.first == "git" {
     runGitDriver(Array(arguments.dropFirst()))
 }

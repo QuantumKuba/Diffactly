@@ -147,7 +147,7 @@ enum ArgumentParser {
     }
 
     static let help = """
-    diffactly — accurate text diffs, in the terminal and in Diffactly.app
+    diffactly — accurate text diffs, in the terminal and in the Diffactly app
 
     USAGE
       diffactly [options] <original> <changed>      compare two files (- reads stdin)
@@ -166,7 +166,7 @@ enum ArgumentParser {
           --color[=<when>]    auto (default), always, never   (NO_COLOR is honoured)
           --labels <l> <r>    names shown for the two sides
       -q, --brief             no output; only the exit status says if inputs differ
-          --gui               open the comparison in Diffactly.app
+          --gui               open the comparison in the Diffactly app
 
     COMPARISON
       -l, --level <level>     smart (default), word, char
@@ -184,7 +184,7 @@ enum ArgumentParser {
     GIT
       git config --global diff.external "diffactly git"   # every `git diff`
       GIT_EXTERNAL_DIFF="diffactly git -l word" git diff   # one-off, with options
-      git difftool -y -x "diffactly --gui"                 # review in Diffactly.app
+      git difftool -y -x "diffactly --gui"                 # review in the Diffactly app
 
     EXAMPLES
       diffactly old.txt new.txt

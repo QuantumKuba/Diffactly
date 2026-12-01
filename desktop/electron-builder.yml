@@ -1,0 +1,34 @@
+appId: Minimal.Diffactly
+productName: Diffactly
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+copyright: Copyright © QuantumKuba
+directories:
+  output: release
+  buildResources: resources
+files:
+  - dist/**
+  - package.json
+extraResources:
+  - from: engine
+    to: bin
+linux:
+  executableName: diffactly-desktop
+  maintainer: QuantumKuba
+  category: Development
+  icon: resources/icon.png
+  synopsis: Accurate text diffs with optional AI writing tools
+  target: [AppImage, deb]
+win:
+  icon: resources/icon.png
+  target: [nsis]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  icon: resources/icon.png
+  target: [dmg]
+deb:
+  # Electron's usual dependencies, plus libcurl for the engine's AI requests.
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, "libcurl4 | libcurl4t64"]
+  afterInstall: resources/linux-after-install.sh
+  afterRemove: resources/linux-after-remove.sh
