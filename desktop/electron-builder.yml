@@ -28,7 +28,7 @@ mac:
   icon: resources/icon.png
   target: [dmg]
 deb:
-  # Electron's usual dependencies, plus libcurl for the engine's AI requests.
-  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, "libcurl4 | libcurl4t64"]
+  # Electron's dependencies (libasound2 is not in electron-builder's default list), plus libcurl for the engine.
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, "libasound2 | libasound2t64", "libcurl4 | libcurl4t64"]
   afterInstall: resources/linux-after-install.sh
   afterRemove: resources/linux-after-remove.sh
