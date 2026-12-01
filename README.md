@@ -6,6 +6,20 @@
 
 <p align="center"><b>A free, fast diff checker for macOS, Windows and Linux, with optional AI writing tools.</b></p>
 
+<p align="center">
+  <a href="https://github.com/QuantumKuba/Diffactly/releases/latest"><img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-000000?logo=apple&logoColor=white"></a>
+  <a href="https://github.com/QuantumKuba/Diffactly/releases/latest"><img alt="Windows 10+ x64" src="https://img.shields.io/badge/Windows-10%2B%20x64-0078D4?logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNiAxNiI+PHBhdGggZmlsbD0id2hpdGUiIGQ9Ik0wIDBoNy41djcuNUgwek04LjUgMEgxNnY3LjVIOC41ek0wIDguNWg3LjVWMTZIMHpNOC41IDguNUgxNlYxNkg4LjV6Ii8+PC9zdmc+"></a>
+  <a href="https://github.com/QuantumKuba/Diffactly/releases/latest"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64%20·%20.deb%20·%20AppImage-FCC624?logo=linux&logoColor=black"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/QuantumKuba/Diffactly/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/QuantumKuba/Diffactly?label=release"></a>
+  <a href="https://github.com/QuantumKuba/Diffactly/actions/workflows/cross-platform.yml"><img alt="Build and tests" src="https://github.com/QuantumKuba/Diffactly/actions/workflows/cross-platform.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/QuantumKuba/Diffactly/actions/workflows/cross-platform.yml"><img alt="Test coverage of the shared diff engine" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FQuantumKuba%2FDiffactly%2Fbadges%2Fcoverage.json"></a>
+  <a href="https://github.com/QuantumKuba/Diffactly/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/QuantumKuba/Diffactly/total?label=downloads"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/QuantumKuba/Diffactly"></a>
+</p>
+
 Compare code, configs and documents with accurate line, word and character diffs, moved-block detection and live highlighting as you type. Keep several comparisons open in tabs and search both sides at once. When the writing itself needs work, bring your own AI model to humanize or rewrite a text, rewrite one passage in context, or summarize what changed. It works with OpenAI, Anthropic, Gemini and OpenRouter, or locally with Ollama, LM Studio and other servers on your own computer.
 
 Diffactly is a free, open-source alternative to FileMerge, Kaleidoscope, Beyond Compare and online tools like Diffchecker: your text never has to leave your computer to be compared.

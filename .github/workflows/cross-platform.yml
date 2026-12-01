@@ -30,6 +30,8 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write # the Linux leg publishes the coverage badge to the `badges` branch
     steps:
       - uses: actions/checkout@v4
       - name: Install Swift (Windows)
@@ -48,7 +50,17 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
       - name: Test DiffactlyCore
-        run: swift test --package-path DiffactlyKit
+        run: swift test --package-path DiffactlyKit ${{ runner.os == 'Linux' && '--enable-code-coverage' || '' }}
+      - name: Coverage badge (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          node scripts/coverage-badge.mjs "$(swift test --package-path DiffactlyKit --show-codecov-path)" coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+            mkdir badges && mv coverage.json badges/ && cd badges
+            git init -q -b badges && git add coverage.json
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Coverage badge for $GITHUB_SHA"
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" badges
+          fi
       - name: CLI smoke test
         shell: bash
         run: |
