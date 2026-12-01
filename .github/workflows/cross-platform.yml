@@ -126,8 +126,11 @@ jobs:
         if: runner.os == 'Linux'
         working-directory: desktop
         run: |
-          docker run --rm -v "$PWD/release:/release" ubuntu:24.04 bash -c '
+          # The container uses the runner's apt mirrors (archive.ubuntu.com can be unreachable from runners).
+          docker run --rm --network host -v "$PWD/release:/release" -v /etc/apt/apt-mirrors.txt:/etc/apt/apt-mirrors.txt:ro ubuntu:24.04 bash -c '
             export DEBIAN_FRONTEND=noninteractive
+            sed -i -E "s#^URIs: .*#URIs: mirror+file:/etc/apt/apt-mirrors.txt#" /etc/apt/sources.list.d/ubuntu.sources
+            echo "Acquire::Retries \"3\";" > /etc/apt/apt.conf.d/80retries
             apt-get update -qq && apt-get install -y -qq /release/*.deb >/dev/null
             missing=$(for f in /opt/Diffactly/diffactly-desktop /opt/Diffactly/*.so* /opt/Diffactly/resources/bin/diffactly; do ldd "$f"; done | grep "not found" | sort -u)
             if [ -n "$missing" ]; then echo "Missing libraries:"; echo "$missing"; exit 1; fi
