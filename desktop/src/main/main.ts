@@ -107,7 +107,16 @@ function captureForTests(win: BrowserWindow, out: string) {
         if (result !== undefined) console.log(typeof result === "string" ? result : JSON.stringify(result));
       }
       await new Promise((r) => setTimeout(r, 600));
-      writeFileSync(out, (await win.webContents.capturePage()).toPNG());
+      // Headless X servers sometimes fail a capture (UnknownVizError); try again.
+      for (let attempt = 1; ; attempt++) {
+        try {
+          writeFileSync(out, (await win.webContents.capturePage()).toPNG());
+          break;
+        } catch (e) {
+          if (attempt >= 4) throw e;
+          await new Promise((r) => setTimeout(r, 500 * attempt));
+        }
+      }
     } catch (e) {
       console.error(e);
       code = 1;
