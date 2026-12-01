@@ -90,7 +90,7 @@ Exit status follows `diff`: `0` same, `1` different, `2` trouble. Run `diffactly
 
 **Windows and Linux:** download the installer (`.exe`) or the `.AppImage` / `.deb` from the [releases](https://github.com/QuantumKuba/Diffactly/releases) page. This version, in `desktop/`, has the same features as the Mac app. It's an Electron app that runs the same Swift diff engine (`DiffactlyCore`) as a helper process, so comparisons, AI-tell scans and prompts match the Mac app exactly. Shortcuts use Ctrl where the Mac uses ⌘. The Mac's ⌃⌘ shortcuts (views, next/previous change) are Ctrl+Alt, and Find Next is F3. API keys are stored encrypted with the system keystore (Windows DPAPI, or libsecret/KWallet on Linux), and sessions are ordinary `.diffactly` folders that both versions can open.
 
-To build it yourself you need [Swift](https://www.swift.org/install/) 6.1 or later and Node.js 22:
+To build it yourself you need [Swift](https://www.swift.org/install/) 6.1 or later and Node.js 22 (on Linux also libcurl's development files, e.g. `libcurl4-openssl-dev`):
 
 ```sh
 cd desktop
