@@ -121,6 +121,20 @@ jobs:
       - name: Package
         working-directory: desktop
         run: npx electron-builder --publish never
+      - name: Install the .deb on a clean Ubuntu (Linux)
+        # Every library the app and the engine need must come from the package's dependencies.
+        if: runner.os == 'Linux'
+        working-directory: desktop
+        run: |
+          docker run --rm -v "$PWD/release:/release" ubuntu:24.04 bash -c '
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get update -qq && apt-get install -y -qq /release/*.deb >/dev/null
+            missing=$(for f in /opt/Diffactly/diffactly-desktop /opt/Diffactly/*.so* /opt/Diffactly/resources/bin/diffactly; do ldd "$f"; done | grep "not found" | sort -u)
+            if [ -n "$missing" ]; then echo "Missing libraries:"; echo "$missing"; exit 1; fi
+            diffactly --version
+            apt-get install -y -qq xvfb xauth >/dev/null
+            DIFFACTLY_SCREENSHOT=/release/installed.png xvfb-run -a diffactly-desktop --no-sandbox --disable-gpu
+            test -s /release/installed.png'
       - uses: actions/upload-artifact@v4
         with:
           name: diffactly-${{ runner.os }}
