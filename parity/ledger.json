@@ -1,4 +1,17 @@
 {
   "baseline": "065daca0645e132e369829bca477d1e270089aba",
-  "resolved": {}
+  "resolved": {
+    "bd87bb12c7c9d1f600471af4cc825a7c747c6e99": {
+      "by": null,
+      "skip": true,
+      "note": "desktop test harness and Linux CI only",
+      "date": "2026-12-01"
+    },
+    "04ad52ef812de02548d61e7698500f80956a93eb": {
+      "by": null,
+      "skip": true,
+      "note": "Linux .deb dependencies only",
+      "date": "2026-12-01"
+    }
+  }
 }
