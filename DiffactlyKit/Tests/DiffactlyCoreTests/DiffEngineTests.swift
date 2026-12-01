@@ -280,6 +280,7 @@ final class DiffEngineTests: XCTestCase {
     }
 
     func testPatchAppliesWithSystemPatch() throws {
+        try XCTSkipUnless(FileManager.default.isExecutableFile(atPath: "/usr/bin/patch"), "needs /usr/bin/patch (not on Windows)")
         var rng = SeededGenerator(seed: 7)
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("diffactly-patch-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
