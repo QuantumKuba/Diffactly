@@ -3,3 +3,4 @@ dist/
 dist-ssr/
 .vercel/
 .DS_Store
+.env*
