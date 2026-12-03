@@ -39,14 +39,14 @@ export function EditorPane({ tab, side }: { tab: Tab; side: Side }) {
         <span className="spacer" />
         {side === "left" && removals(stats) > 0 && <span className="count removed">−{removals(stats)}</span>}
         {side === "right" && additions(stats) > 0 && <span className="count added">+{additions(stats)}</span>}
-        <button className="icon-button" disabled={doc.isEmpty(side)} onClick={() => doc.clear(side)}
+        <button className="icon-button" disabled={doc.isEmpty(side)} onClick={() => doc.clear(side)} aria-label="Clear"
           title={`Clear the ${title.toLowerCase()} text (${shortcut("⌘K")} clears the focused side, ${shortcut("⇧⌘K")} both)`}>
           <Icon name="clear" />
         </button>
-        <button className="icon-button" onClick={() => doc.showOpenPanel(side)} title={`Open a file as the ${title.toLowerCase()} text`}>
+        <button className="icon-button" onClick={() => doc.showOpenPanel(side)} aria-label="Open File…" title={`Open a file as the ${title.toLowerCase()} text`}>
           <Icon name="folder" />
         </button>
-        <MenuButton className="borderless" label={<Icon name="more" />} items={() => [
+        <MenuButton className="borderless" label={<Icon name="more" />} ariaLabel="More" items={() => [
           { label: `Open ${title}…`, action: () => doc.showOpenPanel(side) },
           { label: "Paste", action: async () => doc.setText(await native.clipboard.read(), side) },
           "-",

@@ -11,6 +11,7 @@ struct ContentView: View {
     /// The saved session tab this window shows, so it shows it again after a relaunch.
     @SceneStorage("sessionTab") private var storedSessionTab = ""
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
@@ -35,10 +36,7 @@ struct ContentView: View {
                     SearchBarView(document: document)
                         .padding(.top, 8)
                         .padding(.trailing, 16)
-                        .transition(.asymmetric(
-                            insertion: .opacity.combined(with: .move(edge: .top)),
-                            removal: .opacity.combined(with: .move(edge: .top))
-                        ))
+                        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
                         .zIndex(100)
                 }
             }
@@ -162,6 +160,7 @@ struct EditorPane: View {
                     Image(systemName: "xmark.circle")
                 }
                 .buttonStyle(.borderless)
+                .accessibilityLabel("Clear")
                 .disabled(document.isEmpty(side))
                 .help("Clear the \(document.title(for: side).lowercased()) text (⌘K clears the focused side, ⇧⌘K both)")
                 Button {
@@ -170,6 +169,7 @@ struct EditorPane: View {
                     Image(systemName: "folder")
                 }
                 .buttonStyle(.borderless)
+                .accessibilityLabel("Open File…")
                 .help("Open a file as the \(document.title(for: side).lowercased()) text")
                 Menu {
                     Button("Open \(document.title(for: side))…") { document.showOpenPanel(for: side) }
@@ -184,6 +184,7 @@ struct EditorPane: View {
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
                 .fixedSize()
+                .accessibilityLabel("More")
             }
             .padding(.horizontal, 12)
             .frame(height: 30)
@@ -255,7 +256,7 @@ struct EditorPane: View {
         if side == .left, stats.removals > 0 {
             Text("−\(stats.removals)").font(.caption.monospacedDigit()).foregroundStyle(DiffPalette.removed)
         } else if side == .right, stats.additions > 0 {
-            Text("+\(stats.additions)").font(.caption.monospacedDigit()).foregroundStyle(DiffPalette.added)
+            Text("+\(stats.additions)").font(.caption.monospacedDigit()).foregroundStyle(DiffPalette.addedText)
         }
     }
 }
@@ -290,14 +291,14 @@ struct StatusBar: View {
                     .foregroundStyle(.secondary)
             } else {
                 chip("−\(stats.removals)", "removals", DiffPalette.removed)
-                chip("+\(stats.additions)", "additions", DiffPalette.added)
+                chip("+\(stats.additions)", "additions", DiffPalette.addedText)
                 if stats.movedLines > 0 { chip("⇄ \(stats.movedLines)", "moved", DiffPalette.moved) }
                 if detail != .minimal {
                     Text("\(Int((stats.similarity * 100).rounded(.down)))% similar").foregroundStyle(.secondary)
                 }
             }
             if detail != .minimal, document.result.rows.contains(where: \.hasIgnoredDifferences) {
-                Label("Ignored differences hidden", systemImage: "eye.slash").foregroundStyle(.tertiary)
+                Label("Ignored differences hidden", systemImage: "eye.slash").foregroundStyle(.secondary)
             }
             Spacer(minLength: 8)
             if !document.suggestions.isEmpty {
@@ -321,7 +322,7 @@ struct StatusBar: View {
             }
             if detail == .full {
                 Text(document.options.level.title)
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
         }
     }
@@ -371,7 +372,7 @@ struct StatusBar: View {
             Button("Clear All Highlights", role: .destructive) { document.clearSourceMarks() }
         } label: {
             Label(title, systemImage: "highlighter")
-                .foregroundStyle(DiffPalette.sourceMark)
+                .foregroundStyle(DiffPalette.sourceMarkText)
         } primaryAction: {
             document.revealNextSourceMark()
         }
@@ -418,7 +419,7 @@ struct StatusBar: View {
             if delta != 0, detail != .minimal {
                 Text("(\(delta > 0 ? "+" : "−")\(abs(delta).formatted()))")
                     .monospacedDigit()
-                    .foregroundStyle(delta > 0 ? DiffPalette.added : DiffPalette.removed)
+                    .foregroundStyle(delta > 0 ? DiffPalette.addedText : DiffPalette.removed)
             }
         }
         .help("""
@@ -474,7 +475,7 @@ struct IgnoreRulesSheet: View {
                 Button("Add", action: add).disabled(newRule.isEmpty)
             }
             if document.options.ignoredStrings.isEmpty {
-                Text("No custom rules.").font(.callout).foregroundStyle(.tertiary)
+                Text("No custom rules.").font(.callout).foregroundStyle(.secondary)
             } else {
                 List {
                     ForEach(document.options.ignoredStrings, id: \.self) { rule in
@@ -487,6 +488,7 @@ struct IgnoreRulesSheet: View {
                                 Image(systemName: "minus.circle.fill").foregroundStyle(.secondary)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel("Remove Rule")
                         }
                     }
                 }

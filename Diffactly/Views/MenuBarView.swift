@@ -21,7 +21,7 @@ struct MenuBarView: View {
                 
                 Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0")")
                     .font(.subheadline)
-                    .foregroundColor(.secondary)
+                    .foregroundStyle(.secondary)
             }
             .padding(.top, 16)
             
@@ -30,26 +30,26 @@ struct MenuBarView: View {
                 if updater.isChecking {
                     VStack(spacing: 8) {
                         ProgressView()
-                            .scaleEffect(1.2)
-                        Text("Checking for updates...")
+                            .controlSize(.regular)
+                        Text("Checking for updates…")
                             .font(.headline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                 } else if let error = updater.error {
                     VStack(spacing: 8) {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 28))
-                            .foregroundColor(.red)
+                            .foregroundStyle(.red)
                         Text(error)
                             .font(.subheadline)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
                 } else if updater.updateAvailable {
                     VStack(spacing: 12) {
                         Image(systemName: "arrow.down.circle.fill")
                             .font(.system(size: 28))
-                            .foregroundColor(.blue)
+                            .foregroundStyle(Color.accentColor)
                         
                         if let version = updater.latestVersion {
                             Text("Version \(version) Available")
@@ -60,7 +60,7 @@ struct MenuBarView: View {
                             ScrollView {
                                 Text(notes)
                                     .font(.footnote)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(.secondary)
                                     .multilineTextAlignment(.center)
                                     .padding(.horizontal)
                             }
@@ -77,12 +77,13 @@ struct MenuBarView: View {
                                 .frame(maxWidth: 200)
                         }
                         .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
                     }
                 } else {
                     VStack(spacing: 8) {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 28))
-                            .foregroundColor(.green)
+                            .foregroundStyle(.green)
                         Text("Diffactly is up to date")
                             .font(.headline)
                     }
@@ -99,19 +100,20 @@ struct MenuBarView: View {
                     updater.checkForUpdates()
                 }
                 .buttonStyle(.plain)
-                .foregroundColor(.blue)
+                .foregroundStyle(Color.accentColor)
                 
                 Button("Close") {
                     dismiss()
                 }
+                .keyboardShortcut(.cancelAction)
                 .buttonStyle(.plain)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.secondary)
             }
             .padding(.bottom, 16)
             
             Text("Built by [QuantumKuba](https://github.com/QuantumKuba)")
                             .font(.footnote)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                             .padding(.bottom, 8)
         }
         .padding(.horizontal)

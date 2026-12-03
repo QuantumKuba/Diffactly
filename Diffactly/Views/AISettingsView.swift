@@ -43,7 +43,7 @@ private struct ProvidersSettings: View {
                 }
                 .overlay {
                     if store.providers.isEmpty {
-                        Text("No providers yet").foregroundStyle(.tertiary)
+                        Text("No providers yet").foregroundStyle(.secondary)
                     }
                 }
                 Divider()
@@ -299,7 +299,7 @@ private struct PromptsSettings: View {
                     Section("My Prompts") {
                         ForEach(store.customPrompts) { Text($0.name).tag($0.id) }
                         if store.customPrompts.isEmpty {
-                            Text("None yet").foregroundStyle(.tertiary)
+                            Text("None yet").foregroundStyle(.secondary)
                         }
                     }
                 }

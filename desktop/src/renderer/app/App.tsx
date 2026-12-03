@@ -62,7 +62,7 @@ function TabBar({ window }: { window: WindowModel }) {
             { label: "Close Other Tabs", action: () => window.tabs.filter((o) => o !== t).forEach((o) => window.closeTab(o.id)), enabled: window.tabs.length > 1 },
           ], x, y)} />
       ))}
-      <button className="tab-new" onClick={() => window.newTab()} title={`New tab (${shortcut("⌘T")})`}><Icon name="plus" size={13} /></button>
+      <button className="tab-new" onClick={() => window.newTab()} title={`New tab (${shortcut("⌘T")})`} aria-label="New tab"><Icon name="plus" size={13} /></button>
       {menu.element}
     </div>
   );
@@ -84,7 +84,7 @@ function TabButton({ tab, window, index, onMenu, dragging, setDragging }: {
       onContextMenu={(e) => { e.preventDefault(); onMenu(e.clientX, e.clientY); }}>
       <span className="tab-title">{doc.displayTabTitle}</span>
       {doc.sessionName && <span className="tab-session">{doc.sessionName}</span>}
-      <button className="tab-close" title="Close tab" onMouseDown={(e) => e.stopPropagation()} onClick={() => window.closeTab(tab.id)}><Icon name="close" size={11} /></button>
+      <button className="tab-close" title="Close tab" aria-label="Close tab" onMouseDown={(e) => e.stopPropagation()} onClick={() => window.closeTab(tab.id)}><Icon name="close" size={11} /></button>
     </div>
   );
 }

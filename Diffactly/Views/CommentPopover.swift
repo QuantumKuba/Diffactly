@@ -287,6 +287,7 @@ struct CommentCard: View {
                     Image(systemName: "trash")
                 }
                 .buttonStyle(.borderless)
+                .accessibilityLabel("Delete Comment")
                 .help("Delete this comment")
             }
             Spacer()

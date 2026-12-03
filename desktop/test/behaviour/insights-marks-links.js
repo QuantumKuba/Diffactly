@@ -160,5 +160,20 @@
   buckets[buckets.length - 1].dispatchEvent(new MouseEvent("click", { bubbles: true }));
   eq(doc.currentHunk, doc.result.hunks.length - 1, "change map click focuses the last change");
   ok(document.querySelector(".insights .similarity-value")?.textContent.endsWith("%"), "similarity shown");
+
+  // --- Empty comparison: "Show Editors" switches to Edit mode, like the toolbar's mode picker ---
+  const emptyDoc = model.newTab().doc;
+  emptyDoc.setText("", "left"); emptyDoc.setText("", "right");
+  emptyDoc.mode = "split";
+  await tick(200);
+  const showEditors = [...document.querySelectorAll(".identical button")].find((b) => b.textContent === "Show Editors");
+  ok(showEditors, "Show Editors button on the empty state");
+  showEditors.click();
+  await tick(50);
+  eq(emptyDoc.mode, "edit", "Show Editors switches to Edit mode");
+  emptyDoc.setText("Same", "left"); emptyDoc.setText("Same", "right");
+  emptyDoc.mode = "split";
+  await tick(200);
+  ok(document.querySelector(".identical") && !document.querySelector(".identical button"), "identical texts: no Show Editors button");
   return "behaviour ok";
 })()

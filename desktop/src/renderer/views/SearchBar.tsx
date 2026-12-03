@@ -12,7 +12,7 @@ export function SearchBar({ doc }: { doc: DiffDocument }) {
   useEffect(() => { field.current?.focus(); field.current?.select(); }, [search.focusKey]);
   const scopeTitle = search.scope === "both" ? "All" : doc.title(search.scope);
   const option = (label: string, tip: string, on: boolean, set: (v: boolean) => void, mono = false) => (
-    <button className={`search-option${on ? " on" : ""}${mono ? " mono" : ""}`} title={tip} aria-pressed={on} onClick={() => set(!on)}>{label}</button>
+    <button className={`search-option${on ? " on" : ""}${mono ? " mono" : ""}`} title={tip} aria-label={tip} aria-pressed={on} onClick={() => set(!on)}>{label}</button>
   );
   return (
     <div className="search-bar" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); search.closeSearch(); } }}>
@@ -27,16 +27,16 @@ export function SearchBar({ doc }: { doc: DiffDocument }) {
         {option(".*", "Regular Expression", search.useRegex, (v) => (search.useRegex = v), true)}
       </span>
       <span className="vsep" />
-      <span className="segmented small">
+      <span className="segmented small" role="radiogroup" aria-label="Search in">
         {(["both", "left", "right"] as SearchScope[]).map((s) => (
-          <button key={s} className={search.scope === s ? "on" : ""} onClick={() => (search.scope = s)}>{s === "both" ? "All" : doc.title(s)}</button>
+          <button key={s} className={search.scope === s ? "on" : ""} role="radio" aria-checked={search.scope === s} onClick={() => (search.scope = s)}>{s === "both" ? "All" : doc.title(s)}</button>
         ))}
       </span>
       <span className="vsep" />
-      <button className="icon-button" disabled={!search.matches.length} onClick={() => search.findPrevious()} title={`Previous Match (${isMac ? "⇧⌘G" : "Shift+F3"} or Shift+Enter)`}><Icon name="up" size={13} /></button>
-      <button className="icon-button" disabled={!search.matches.length} onClick={() => search.findNext()} title={`Next Match (${isMac ? "⌘G" : "F3"} or Enter)`}><Icon name="down" size={13} /></button>
+      <button className="icon-button" disabled={!search.matches.length} onClick={() => search.findPrevious()} aria-label="Previous match" title={`Previous Match (${isMac ? "⇧⌘G" : "Shift+F3"} or Shift+Enter)`}><Icon name="up" size={13} /></button>
+      <button className="icon-button" disabled={!search.matches.length} onClick={() => search.findNext()} aria-label="Next match" title={`Next Match (${isMac ? "⌘G" : "F3"} or Enter)`}><Icon name="down" size={13} /></button>
       <span className="vsep" />
-      <button className="icon-button" onClick={() => search.closeSearch()} title="Close (Esc)"><Icon name="close" size={12} /></button>
+      <button className="icon-button" onClick={() => search.closeSearch()} title="Close (Esc)" aria-label="Close find bar"><Icon name="close" size={12} /></button>
     </div>
   );
 }

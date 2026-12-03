@@ -48,7 +48,7 @@ struct DiffactlyApp: App {
             }
             
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates...") {
+                Button("Check for Updates…") {
                     showingUpdateSheet = true
                     updater.checkForUpdates()
                 }

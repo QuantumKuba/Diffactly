@@ -42,7 +42,7 @@ function Updates({ version, close }: { version: string; close(): void }) {
           <>
             <h3>Version {u.latestVersion} Available</h3>
             {u.releaseNotes && <div className="release-notes small secondary">{u.releaseNotes}</div>}
-            <button className="primary" onClick={() => { if (u.downloadURL) native.shell.openExternal(u.downloadURL); close(); }}>Download Update</button>
+            <button className="primary" autoFocus onClick={() => { if (u.downloadURL) native.shell.openExternal(u.downloadURL); close(); }}>Download Update</button>
           </>
         ) : <h3 className="added">Diffactly is up to date</h3>}
       <div className="sheet-buttons center">

@@ -8,6 +8,7 @@ import AppKit
 struct CommentsSidebar: View {
     @ObservedObject var document: DiffDocument
     @State private var showsResolved = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 0) {
@@ -111,7 +112,7 @@ struct CommentsSidebar: View {
                 .padding(8)
             }
             .onChange(of: document.presentedComment?.id) { _, id in
-                if let id { withAnimation { proxy.scrollTo(id) } }
+                if let id { withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id) } }
             }
         }
     }
@@ -137,6 +138,7 @@ struct CommentRow: View {
     }
 
     var body: some View {
+        Button { open() } label: {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 6) {
                 RoundedRectangle(cornerRadius: 1.5)
@@ -170,7 +172,8 @@ struct CommentRow: View {
         .background(isCurrent ? Color.accentColor.opacity(0.14) : Color.secondary.opacity(0.06),
                     in: RoundedRectangle(cornerRadius: 7))
         .contentShape(Rectangle())
-        .onTapGesture { open() }
+        }
+        .buttonStyle(.plain)
         .help(comment.isDetached ? "Its text was deleted. Click to read or edit the comment." : "Click to show this comment in the text")
         .contextMenu {
             Button("Show in Text") { document.revealComment(comment.id) }

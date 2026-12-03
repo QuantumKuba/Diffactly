@@ -49,12 +49,12 @@ export function Toolbar({ window, tab }: { window: WindowModel; tab: Tab }) {
         ]} />
       <button className="tool" onClick={() => doc.swapSides()} title="Swap original and changed"><Icon name="swap" /><span className="lbl"> Swap</span></button>
       <span className="control-group">
-        <button className="tool" disabled={!doc.hasChanges} onClick={() => doc.previousChange()} title={`Previous change (${isMac ? "⌃⌘↑" : "Ctrl+Alt+↑"})`}><Icon name="up" /></button>
-        <button className="tool" disabled={!doc.hasChanges} onClick={() => doc.nextChange()} title={`Next change (${isMac ? "⌃⌘↓" : "Ctrl+Alt+↓"})`}><Icon name="down" /></button>
+        <button className="tool" disabled={!doc.hasChanges} onClick={() => doc.previousChange()} title={`Previous change (${isMac ? "⌃⌘↑" : "Ctrl+Alt+↑"})`} aria-label="Previous change"><Icon name="up" /></button>
+        <button className="tool" disabled={!doc.hasChanges} onClick={() => doc.nextChange()} title={`Next change (${isMac ? "⌃⌘↓" : "Ctrl+Alt+↓"})`} aria-label="Next change"><Icon name="down" /></button>
       </span>
-      <button className={`tool${doc.search.isPresented ? " on" : ""}`} title={`Find text (${shortcut("⌘F")})`}
+      <button className={`tool${doc.search.isPresented ? " on" : ""}`} aria-pressed={doc.search.isPresented} aria-label="Find" title={`Find text (${shortcut("⌘F")})`}
         onClick={() => (doc.search.isPresented ? doc.search.closeSearch() : doc.search.openSearch())}><Icon name="search" /></button>
-      <button className={`tool${doc.showInsights ? " on" : ""}`} aria-pressed={doc.showInsights} title={`Show graphs about this comparison (${shortcut("⌥⌘I")})`}
+      <button className={`tool${doc.showInsights ? " on" : ""}`} aria-pressed={doc.showInsights} aria-label="Insights" title={`Show graphs about this comparison (${shortcut("⌥⌘I")})`}
         onClick={() => (doc.showInsights = !doc.showInsights)}><Icon name="chart" /></button>
       {toolbarItems.map((I, i) => <I key={i} tab={tab} window={window} />)}
     </div>

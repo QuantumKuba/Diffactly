@@ -2,7 +2,7 @@
 // editor marks (port of CommentsList.swift and the comment parts of CodeEditor.swift).
 import { useEffect, useRef, useState } from "react";
 import { useModel } from "../lib/observable";
-import { shortcut } from "../lib/platform";
+import { scrollBehavior, shortcut } from "../lib/platform";
 import { range as mkRange } from "../lib/range";
 import type { Side } from "../model/DiffDocument";
 import { type CommentsModel, type TextComment, commentsOf } from "../model/TextComment";
@@ -29,15 +29,15 @@ function CommentsSidebar({ tab }: { tab: Tab }) {
         <span>Comments</span>
         {model.openCount > 0 && <span className="comment-count">{model.openCount}</span>}
         <span className="spacer" />
-        <button className="icon-button" onClick={() => model.showPrevious()} disabled={none} title={`Previous comment (${shortcut("⌥⌘[")})`}><Icon name="up" /></button>
-        <button className="icon-button" onClick={() => model.showNext()} disabled={none} title={`Next comment (${shortcut("⌥⌘]")})`}><Icon name="down" /></button>
+        <button className="icon-button" onClick={() => model.showPrevious()} disabled={none} title={`Previous comment (${shortcut("⌥⌘[")})`} aria-label="Previous comment"><Icon name="up" /></button>
+        <button className="icon-button" onClick={() => model.showNext()} disabled={none} title={`Next comment (${shortcut("⌥⌘]")})`} aria-label="Next comment"><Icon name="down" /></button>
         <MenuButton className="borderless" label={<Icon name="more" />} items={() => [
           { label: "Highlight Resolved Comments in Text", checked: model.showsResolved, action: () => model.setShowsResolved(!model.showsResolved) },
           "-",
           { label: "Delete Resolved Comments", danger: true, enabled: model.comments.some((c) => c.isResolved), action: () => model.deleteWhere((c) => c.isResolved) },
           { label: "Delete Detached Comments", danger: true, enabled: model.comments.some((c) => c.isDetached), action: () => model.deleteWhere((c) => c.isDetached) },
         ]} />
-        <button className="icon-button" onClick={() => model.setShowing(false)} title="Hide comments"><Icon name="close" /></button>
+        <button className="icon-button" onClick={() => model.setShowing(false)} title="Hide comments" aria-label="Hide comments"><Icon name="close" /></button>
       </div>
       {model.comments.length === 0 ? (
         <div className="comments-empty">
@@ -82,7 +82,7 @@ function CommentRow({ model, comment }: { model: CommentsModel; comment: TextCom
   const menu = useContextMenu();
   const ref = useRef<HTMLDivElement>(null);
   const isPresented = model.presented?.id === comment.id;
-  useEffect(() => { if (isPresented) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [isPresented, model.presented?.requestID]);
+  useEffect(() => { if (isPresented) ref.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() }); }, [isPresented, model.presented?.requestID]);
 
   const closeCard = () => {
     setShowsCard(false);

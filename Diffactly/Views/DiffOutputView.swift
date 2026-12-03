@@ -6,6 +6,7 @@ struct DiffOutputView: View {
     @ObservedObject var document: DiffDocument
     let layout: DiffDocument.Mode
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let contextLines = 3
 
@@ -83,7 +84,7 @@ struct DiffOutputView: View {
 
     private var additionsLabel: some View {
         let n = document.result.stats.additions
-        return Text("+\(n) addition\(n == 1 ? "" : "s")").font(.caption.monospacedDigit()).foregroundStyle(DiffPalette.added)
+        return Text("+\(n) addition\(n == 1 ? "" : "s")").font(.caption.monospacedDigit()).foregroundStyle(DiffPalette.addedText)
     }
 
     // MARK: Rows
@@ -118,18 +119,18 @@ struct DiffOutputView: View {
             }
             .onChange(of: document.focusRequest) { _, request in
                 guard let request, let target = model.itemID(forRow: request.rowID) else { return }
-                withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(target, anchor: .center) }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { proxy.scrollTo(target, anchor: .center) }
             }
             .onChange(of: document.search.scrollToMatchID) { _, _ in
                 guard let match = document.search.currentMatch,
                       let rowID = match.rowID else { return }
                 if let target = model.itemID(forRow: rowID) {
-                    withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(target, anchor: .center) }
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { proxy.scrollTo(target, anchor: .center) }
                 } else if let foldID = model.foldID(containingRow: rowID) {
                     document.expandedFolds.insert(foldID)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
                         if let target = model.itemID(forRow: rowID) {
-                            withAnimation(.easeInOut(duration: 0.2)) { proxy.scrollTo(target, anchor: .center) }
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.2)) { proxy.scrollTo(target, anchor: .center) }
                         }
                     }
                 }
@@ -300,7 +301,7 @@ private func attributed(
         if let r = Range(match.lineRange, in: out) {
             out[r].backgroundColor = isCurrent ? Color.orange : Color.yellow.opacity(0.4)
             if isCurrent {
-                out[r].foregroundColor = Color.white
+                out[r].foregroundColor = Color.black
             }
         }
     }
@@ -336,7 +337,7 @@ private struct MoveBadge: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 1)
                     .background(Capsule().fill(DiffPalette.moved.opacity(0.18)))
-                    .foregroundStyle(DiffPalette.moved)
+                    .foregroundStyle(DiffPalette.movedText)
             }
             .buttonStyle(.plain)
             .help(move.similarity < 1 ? "Moved and edited (\(Int(move.similarity * 100))% similar)" : "Moved block — click to jump to its other location")
@@ -576,7 +577,7 @@ private struct RelationBadge: View {
                     .padding(.horizontal, 6)
                     .padding(.vertical, 1)
                     .background(Capsule().fill(DiffPalette.related.opacity(0.18)))
-                    .foregroundStyle(DiffPalette.related)
+                    .foregroundStyle(DiffPalette.relatedText)
                     .fixedSize()
             }
             .buttonStyle(.plain)
@@ -615,19 +616,25 @@ struct IdenticalView: View {
     var body: some View {
         let empty = document.leftText.isEmpty && document.rightText.isEmpty
         let ignored = document.result.rows.contains(where: \.hasIgnoredDifferences)
-        VStack(spacing: 10) {
-            Image(systemName: empty ? "doc.on.doc" : "checkmark.seal.fill")
-                .font(.system(size: 40))
-                .foregroundStyle(empty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(DiffPalette.added))
-            Text(empty ? "Nothing to compare yet" : "The two texts are identical")
-                .font(.title3.weight(.semibold))
-            Text(empty ? "Paste or open text in Edit mode." :
-                    (ignored ? "Some differences are hidden by your ignore settings." : "There is no difference to show between these two texts."))
-                .foregroundStyle(.secondary)
-            if !empty {
-                Text("\(document.result.stats.leftLineCount) lines")
-                    .font(.caption.monospacedDigit())
-                    .foregroundStyle(.tertiary)
+        ContentUnavailableView {
+            Label {
+                Text(empty ? "Nothing to compare yet" : "The two texts are identical")
+            } icon: {
+                Image(systemName: empty ? "doc.on.doc" : "checkmark.seal.fill")
+                    .foregroundStyle(empty ? AnyShapeStyle(.tertiary) : AnyShapeStyle(DiffPalette.added))
+            }
+        } description: {
+            VStack(spacing: 6) {
+                Text(empty ? "Paste or open text in Edit mode." :
+                        (ignored ? "Some differences are hidden by your ignore settings." : "There is no difference to show between these two texts."))
+                if !empty {
+                    Text("\(document.result.stats.leftLineCount) lines")
+                        .font(.caption.monospacedDigit())
+                }
+            }
+        } actions: {
+            if empty {
+                Button("Show Editors") { document.mode = .edit }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

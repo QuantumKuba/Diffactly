@@ -89,4 +89,22 @@ final class AppearanceTests: XCTestCase {
         let currentIcon = manager.currentIcon
         XCTAssertNotNil(currentIcon, "Current icon should never be nil")
     }
+
+    /// Diff colours used as text are darker in light appearance (contrast on
+    /// light backgrounds) and the same as the base colour in dark.
+    func testDiffTextColoursDarkenOnlyInLightAppearance() {
+        func resolved(_ color: NSColor, _ name: NSAppearance.Name) -> NSColor {
+            var out = color
+            NSAppearance(named: name)!.performAsCurrentDrawingAppearance {
+                out = color.usingColorSpace(.sRGB)!
+            }
+            return out
+        }
+        for base in [DiffPalette.addedNS, DiffPalette.movedNS, DiffPalette.relatedNS, DiffPalette.sourceMarkNS] {
+            let text = DiffPalette.textNS(base)
+            let light = resolved(text, .aqua), lightBase = resolved(base, .aqua)
+            XCTAssertLessThan(light.brightnessComponent, lightBase.brightnessComponent - 0.2, "\(base)")
+            XCTAssertEqual(resolved(text, .darkAqua), resolved(base, .darkAqua))
+        }
+    }
 }

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode }
 import type { DiffDocument, Mode, Side } from "../model/DiffDocument";
 import { additions, removals, type DiffRow, type DiffSegment, type Lines, type UnifiedLine } from "../lib/engine";
 import { useModel } from "../lib/observable";
+import { scrollBehavior } from "../lib/platform";
 import { EditableTitle } from "./EditableTitle";
 import { Icon } from "./ui";
 import type { SearchMatch } from "../model/SearchModel";
@@ -98,7 +99,7 @@ export function DiffOutputView({ doc, layout }: { doc: DiffDocument; layout: Mod
   const scrollToRow = (rowID: number) => {
     const id = rowToItem.get(rowID);
     const el = id ? scroller.current?.querySelector(`[data-item="${CSS.escape(id)}"]`) : null;
-    el?.scrollIntoView({ block: "center", behavior: "smooth" });
+    el?.scrollIntoView({ block: "center", behavior: scrollBehavior() });
     return !!el;
   };
 
@@ -340,7 +341,8 @@ function IdenticalView({ doc }: { doc: DiffDocument }) {
       <div className={`identical-icon${empty ? " dim" : " ok"}`}><Icon name={empty ? "doc" : "check"} size={44} /></div>
       <h2>{empty ? "Nothing to compare yet" : "The two texts are identical"}</h2>
       <p className="secondary">{empty ? "Paste or open text in Edit mode." : ignored ? "Some differences are hidden by your ignore settings." : "There is no difference to show between these two texts."}</p>
-      {!empty && <p className="tertiary small">{doc.result.stats.leftLineCount} lines</p>}
+      {!empty && <p className="secondary small">{doc.result.stats.leftLineCount} lines</p>}
+      {empty && <button onClick={() => (doc.mode = "edit")}>Show Editors</button>}
     </div>
   );
 }

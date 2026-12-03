@@ -76,7 +76,7 @@ function BlendSlider({ value, onChange, minLabel, maxLabel, presets }: {
       </div>
       <div className="row-flex wrap">
         {presets.map(([v, label]) => (
-          <button key={v} type="button" className={`small-button${Math.abs(value - v) < 0.01 ? " on" : ""}`} onClick={() => onChange(v)}>{label}</button>
+          <button key={v} type="button" className={`small-button${Math.abs(value - v) < 0.01 ? " on" : ""}`} aria-pressed={Math.abs(value - v) < 0.01} onClick={() => onChange(v)}>{label}</button>
         ))}
       </div>
     </div>

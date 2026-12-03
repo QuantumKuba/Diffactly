@@ -23,6 +23,7 @@ struct PromptPicker: View {
             }
             SettingsLink { Image(systemName: "pencil") }
                 .buttonStyle(.borderless)
+                .accessibilityLabel("Edit Prompts")
                 .help("Write your own rewriting and paraphrasing prompts in Settings → Prompts")
         }
     }
@@ -72,7 +73,7 @@ struct PassageBasisControl: View {
             if let counterpart, counterpart.isMarked {
                 HStack(alignment: .firstTextBaseline) {
                     Label("Using your highlights in “\(otherTitle)”", systemImage: "highlighter")
-                        .foregroundStyle(DiffPalette.sourceMark)
+                        .foregroundStyle(DiffPalette.sourceMarkText)
                     Spacer(minLength: 8)
                     if let onClearHighlights {
                         Button("Clear", action: onClearHighlights)
@@ -190,6 +191,7 @@ struct ModelControls: View {
                 }
                 .menuStyle(.borderlessButton)
                 .fixedSize()
+                .accessibilityLabel("Models")
                 .help("Pick from the models this server offers")
             }
             if let modelError { Text(modelError).font(.caption).foregroundStyle(.red) }

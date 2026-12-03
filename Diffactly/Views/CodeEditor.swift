@@ -663,7 +663,7 @@ final class DiffTextView: NSTextView {
                 let isCurrent = (match.id == currentMatchID)
                 if isCurrent {
                     layout.addTemporaryAttribute(.backgroundColor, value: activeColor, forCharacterRange: match.range)
-                    layout.addTemporaryAttribute(.foregroundColor, value: NSColor.white, forCharacterRange: match.range)
+                    layout.addTemporaryAttribute(.foregroundColor, value: NSColor.black, forCharacterRange: match.range)
                 } else {
                     layout.addTemporaryAttribute(.backgroundColor, value: matchColor, forCharacterRange: match.range)
                 }

@@ -18,6 +18,20 @@ enum DiffPalette {
     static var related: Color { Color(nsColor: relatedNS) }
     static var unchanged: Color { Color.secondary.opacity(0.35) }
 
+    /// For a diff colour used as text (counts, badges): darker in light
+    /// appearance so it stays readable on light backgrounds, unchanged in dark.
+    /// Tints and fills keep the base colour.
+    static func textNS(_ base: NSColor) -> NSColor {
+        NSColor(name: nil) { appearance in
+            isDark(appearance) ? base : (base.blended(withFraction: 0.4, of: .black) ?? base)
+        }
+    }
+
+    static var addedText: Color { Color(nsColor: textNS(addedNS)) }
+    static var movedText: Color { Color(nsColor: textNS(movedNS)) }
+    static var relatedText: Color { Color(nsColor: textNS(relatedNS)) }
+    static var sourceMarkText: Color { Color(nsColor: textNS(sourceMarkNS)) }
+
     /// Dark mode needs slightly stronger tints to read against dark backgrounds.
     private static func isDark(_ appearance: NSAppearance?) -> Bool {
         (appearance ?? NSApp.effectiveAppearance).bestMatch(from: [.darkAqua, .aqua]) == .darkAqua

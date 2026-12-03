@@ -77,7 +77,7 @@ private struct SimilarityCard: View {
                 Text("Similarity").font(.headline)
                 Spacer()
                 Text(stats.similarity, format: .percent.precision(.fractionLength(identical ? 0 : 1)))
-                    .font(.system(size: 26, weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(.title.weight(.semibold)).fontDesign(.rounded).monospacedDigit()
             }
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -123,8 +123,8 @@ private struct StatTiles: View {
                 Circle().fill(color).frame(width: 7, height: 7)
                 Text(title).font(.caption).foregroundStyle(.secondary)
             }
-            Text("\(value)").font(.system(size: 20, weight: .semibold, design: .rounded).monospacedDigit())
-            Text(detail).font(.caption2).foregroundStyle(.tertiary)
+            Text("\(value)").font(.title2.weight(.semibold)).fontDesign(.rounded).monospacedDigit()
+            Text(detail).font(.caption2).foregroundStyle(.secondary)
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -203,6 +203,19 @@ private struct ChangeMapChart: View {
         .font(.caption2)
         .foregroundStyle(.tertiary)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Change map")
+        .accessibilityValue(summary)
+    }
+
+    /// What VoiceOver reads for the chart: how spread out the changes are, and where most of them are.
+    private var summary: String {
+        let total: (DiffInsights.Bucket) -> Int = { $0.removed + $0.added + $0.modified + $0.moved }
+        let changed = buckets.filter { total($0) > 0 }
+        guard let peak = changed.max(by: { total($0) < total($1) }) else { return "No changes" }
+        let middle = (peak.start + peak.end) / 2
+        let place = middle < 1.0 / 3 ? "start" : (middle < 2.0 / 3 ? "middle" : "end")
+        return "Changes in \(changed.count) of \(buckets.count) parts of the text, most near the \(place)"
     }
 }
 

@@ -12,11 +12,11 @@ struct SearchBarView: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-                .font(.system(size: 13, weight: .medium))
+                .font(.body.weight(.medium))
 
             TextField("Find in \(scopeTitle)…", text: $document.search.query)
                 .textFieldStyle(.plain)
-                .font(.system(size: 12))
+                .font(.callout)
                 .focused($isFieldFocused)
                 .frame(minWidth: 120, idealWidth: 160)
                 .onSubmit {
@@ -32,7 +32,7 @@ struct SearchBarView: View {
             if !search.query.isEmpty {
                 Text(search.matchSummary)
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(search.matches.isEmpty ? Color.red.opacity(0.85) : Color.secondary)
+                    .foregroundStyle(search.matches.isEmpty ? Color.red : Color.secondary)
                     .lineLimit(1)
             }
 
@@ -40,16 +40,19 @@ struct SearchBarView: View {
             HStack(spacing: 2) {
                 SearchOptionButton(
                     title: "Aa",
+                    name: "Match Case",
                     tooltip: "Match Case (Aa)",
                     isOn: $document.search.caseSensitive
                 )
                 SearchOptionButton(
                     title: "\\b",
+                    name: "Match Whole Word",
                     tooltip: "Match Whole Word (\\b)",
                     isOn: $document.search.wholeWord
                 )
                 SearchOptionButton(
                     title: ".*",
+                    name: "Regular Expression",
                     tooltip: "Regular Expression (.*)",
                     isMonospaced: true,
                     isOn: $document.search.useRegex
@@ -79,11 +82,12 @@ struct SearchBarView: View {
                     document.search.findPrevious()
                 } label: {
                     Image(systemName: "chevron.up")
-                        .font(.system(size: 11, weight: .semibold))
-                        .frame(width: 18, height: 18)
+                        .font(.callout.weight(.semibold))
+                        .frame(width: 22, height: 22)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Previous Match")
                 .disabled(search.matches.isEmpty)
                 .help("Previous Match (⇧⌘G or ⇧Enter)")
 
@@ -91,11 +95,12 @@ struct SearchBarView: View {
                     document.search.findNext()
                 } label: {
                     Image(systemName: "chevron.down")
-                        .font(.system(size: 11, weight: .semibold))
-                        .frame(width: 18, height: 18)
+                        .font(.callout.weight(.semibold))
+                        .frame(width: 22, height: 22)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Next Match")
                 .disabled(search.matches.isEmpty)
                 .help("Next Match (⌘G or Enter)")
             }
@@ -108,22 +113,18 @@ struct SearchBarView: View {
                 document.search.closeSearch()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: 11, weight: .medium))
-                    .frame(width: 16, height: 16)
+                    .font(.callout.weight(.medium))
+                    .frame(width: 22, height: 22)
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Close Find Bar")
             .help("Close (Esc)")
             .keyboardShortcut(.escape, modifiers: [])
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .stroke(Color(nsColor: .separatorColor).opacity(0.8), lineWidth: 0.5)
-        )
-        .shadow(color: Color.black.opacity(0.12), radius: 6, x: 0, y: 3)
+        .modifier(FloatingBarBackground())
         .onAppear {
             isFieldFocused = true
         }
@@ -142,27 +143,37 @@ struct SearchBarView: View {
 
 private struct SearchOptionButton: View {
     let title: String
+    /// What VoiceOver reads, with the on/off state of the toggle.
+    let name: String
     let tooltip: String
     var isMonospaced: Bool = false
     @Binding var isOn: Bool
 
     var body: some View {
-        Button {
-            isOn.toggle()
-        } label: {
+        Toggle(isOn: $isOn) {
             Text(title)
-                .font(isMonospaced ? .system(size: 11, weight: .bold, design: .monospaced) : .system(size: 11, weight: .semibold))
-                .padding(.horizontal, 5)
-                .padding(.vertical, 2.5)
-                .background(isOn ? Color.accentColor.opacity(0.2) : Color.clear)
-                .foregroundStyle(isOn ? Color.accentColor : Color.secondary)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .stroke(isOn ? Color.accentColor.opacity(0.6) : Color.clear, lineWidth: 1)
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+                .font(isMonospaced ? .caption.weight(.bold).monospaced() : .caption.weight(.semibold))
         }
-        .buttonStyle(.plain)
+        .toggleStyle(.button)
+        .controlSize(.small)
+        .accessibilityLabel(name)
         .help(tooltip)
+    }
+}
+
+/// Liquid Glass on macOS 26 and later, the material with a hairline and shadow before.
+private struct FloatingBarBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content.glassEffect(.regular, in: .rect(cornerRadius: 12))
+        } else {
+            content
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(Color(nsColor: .separatorColor).opacity(0.8), lineWidth: 0.5)
+                )
+                .shadow(color: Color.black.opacity(0.12), radius: 6, x: 0, y: 3)
+        }
     }
 }

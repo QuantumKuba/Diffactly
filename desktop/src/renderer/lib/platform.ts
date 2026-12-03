@@ -20,5 +20,7 @@ export function shortcut(mac: string): string {
   mods.sort((a, b) => order.indexOf(a) - order.indexOf(b));
   return [...mods, rest].join("+");
 }
+/** "smooth" scrolling, or "auto" when the system asks to reduce motion. */
+export const scrollBehavior = (): ScrollBehavior => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 /** What the file manager is called here. */
 export const fileManagerName = isMac ? "Finder" : navigator.userAgent.includes("Windows") ? "Explorer" : "Files";

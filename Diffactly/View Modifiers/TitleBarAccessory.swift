@@ -2,10 +2,11 @@ import SwiftUI
 
 struct TitleBarAccessory: View {
     @ObservedObject private var appearanceManager = AppearanceManager.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     var body: some View {
         Button(action: {
-            withAnimation(.easeInOut(duration: 0.15)) {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) {
                 appearanceManager.cycleAppearance()
             }
         }) {
@@ -16,6 +17,8 @@ struct TitleBarAccessory: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityLabel("Appearance")
+        .accessibilityValue(appearanceManager.appearanceMode.title)
         .help("Appearance: \(appearanceManager.appearanceMode.title) (Click to switch)")
         .contextMenu {
             ForEach(AppearanceMode.allCases) { mode in

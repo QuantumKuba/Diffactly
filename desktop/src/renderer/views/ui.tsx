@@ -1,5 +1,5 @@
 // Small building blocks shared by the views: sheets, pop-up menus, icons.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { ContextMenuItem } from "./CodeEditor";
 
@@ -55,8 +55,26 @@ export function PopupMenu({ items, x, y, onClose }: { items: MenuEntry[]; x: num
     window.addEventListener("blur", onClose);
     return () => { window.removeEventListener("mousedown", close, true); window.removeEventListener("keydown", key, true); window.removeEventListener("blur", onClose); };
   }, [onClose]);
+  // Keyboard: focus the first item on open, arrows/Home/End move between enabled items, focus goes back on close.
+  const enabledItems = () => [...(ref.current?.querySelectorAll<HTMLElement>(":scope > [role=menuitem]:not(:disabled)") ?? [])];
+  const previous = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    previous.current = document.activeElement as HTMLElement | null;
+    enabledItems()[0]?.focus();
+    return () => { if (document.activeElement === document.body || !document.activeElement) previous.current?.focus(); };
+  }, []);
+  // Give focus back before an item acts: Cut/Copy use execCommand, which works on the focused editor.
+  const choose = () => { previous.current?.focus(); onClose(); };
+  const onKeyDown = (e: ReactKeyboardEvent) => {
+    const all = enabledItems();
+    const i = all.indexOf(document.activeElement as HTMLElement);
+    const next = ({ ArrowDown: i + 1, ArrowUp: (i < 0 ? 0 : i) - 1, Home: 0, End: all.length - 1 } as Record<string, number>)[e.key];
+    if (next === undefined || !all.length) return;
+    e.preventDefault();
+    all[(next + all.length) % all.length].focus();
+  };
   return createPortal(
-    <div className="popup-menu" ref={ref} style={{ left: pos.x, top: pos.y }} role="menu">
+    <div className="popup-menu" ref={ref} style={{ left: pos.x, top: pos.y }} role="menu" onKeyDown={onKeyDown}>
       {items.map((item, i) => {
         if (item === "-") return <div key={i} className="menu-separator" />;
         if ("section" in item) return <div key={i} className="menu-section">{item.section}</div>;
@@ -64,11 +82,11 @@ export function PopupMenu({ items, x, y, onClose }: { items: MenuEntry[]; x: num
           return (
             <div key={i} className="menu-item has-submenu" onMouseEnter={() => setOpen(i)} onMouseLeave={() => setOpen(null)}>
               <span>{item.submenu}</span><span className="menu-chevron">›</span>
-              {open === i && <div className="popup-menu submenu" role="menu">{renderFlat(item.items, onClose)}</div>}
+              {open === i && <div className="popup-menu submenu" role="menu">{renderFlat(item.items, choose)}</div>}
             </div>
           );
         }
-        return renderItem(item, i, onClose);
+        return renderItem(item, i, choose);
       })}
     </div>,
     document.body,
@@ -101,8 +119,8 @@ export const fromContextItems = (items: ContextMenuItem[]): MenuEntry[] =>
   items.map((i) => (i === "-" ? "-" : { label: i.label, action: i.action, enabled: i.enabled, danger: i.danger }));
 
 /** A button that opens a menu; `onPrimary` makes a plain click act instead (the menu then opens from the arrow). */
-export function MenuButton({ label, items, title, onPrimary, className = "", disabled }: {
-  label: ReactNode; items: () => MenuEntry[]; title?: string; onPrimary?: () => void; className?: string; disabled?: boolean;
+export function MenuButton({ label, items, title, onPrimary, className = "", disabled, ariaLabel }: {
+  label: ReactNode; items: () => MenuEntry[]; title?: string; onPrimary?: () => void; className?: string; disabled?: boolean; ariaLabel?: string;
 }) {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
@@ -112,7 +130,7 @@ export function MenuButton({ label, items, title, onPrimary, className = "", dis
   };
   return (
     <div className={`menu-button ${className}`} ref={ref} title={title}>
-      <button className="tool" disabled={disabled} onClick={() => (onPrimary ? onPrimary() : openMenu())}>{label}</button>
+      <button className="tool" disabled={disabled} aria-label={ariaLabel} onClick={() => (onPrimary ? onPrimary() : openMenu())}>{label}</button>
       {onPrimary && <button className="tool menu-arrow" disabled={disabled} onClick={openMenu} aria-label="More">▾</button>}
       {menu && <PopupMenu items={items()} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
     </div>
