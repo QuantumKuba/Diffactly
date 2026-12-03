@@ -1,0 +1,17 @@
+{
+  "name": "Diffactly — Online Diff Checker",
+  "short_name": "Diffactly",
+  "description": "100% client-side text and code diff checker with Smart precision and moved-block detection.",
+  "start_url": "/diff",
+  "display": "standalone",
+  "background_color": "#f6f6f3",
+  "theme_color": "#0a64d8",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

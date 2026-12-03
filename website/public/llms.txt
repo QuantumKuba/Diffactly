@@ -1,0 +1,21 @@
+# Diffactly
+
+> 100% client-side online diff checker and offline-first desktop writing workbench for macOS, Windows, and Linux.
+
+Diffactly compares code, configuration files, Markdown, LaTeX, and prose with line, word, character, and Smart typo-level precision, plus moved-block detection. The web tool executes entirely inside the visitor's browser with zero server uploads. Diffactly Desktop Pro ($49 one-time lifetime license) adds a compiled Swift diff engine, multi-tab `.diffactly` sessions, an Insights panel with AI-writing tell scanning, bring-your-own-model AI rewrites (cloud or local Ollama/LM Studio/oMLX), inline comments, and a native CLI with `git diff` integration.
+
+## Pages
+
+- [Diffactly Overview & Desktop Pro](https://diffactly.vercel.app/): Product overview, interactive diff checker, Desktop Pro screenshots, CLI showcase, Web vs. Desktop Pro comparison matrix, lifetime pricing ($0 Web / $49 one-time Desktop Pro), and FAQ.
+- [Diffactly Online Text Compare](https://diffactly.vercel.app/diff): Distraction-free full-viewport text diff tool with collapsible tools sidebar, Split and Unified views, Smart/Word/Character highlighting, moved-block detection, ignore rules, text transforms, and `.patch` export.
+
+## Core Capabilities
+
+- **Web (Free, $0 forever)**: 100% local browser execution (0 bytes uploaded), Split & Unified views, Smart/Word/Character precision, moved-block detection, ignore whitespace/case/smart quotes/dashes, text transforms (lowercase, sort, join, trim), drag-and-drop local files, Find, and unified `.patch` export.
+- **Desktop Pro ($49 one-time lifetime license)**: Native SwiftUI macOS 14+ app and Windows 10+/Linux x64 desktop apps sharing the compiled Swift `DiffactlyCore` engine; multi-tab workspace; autosaved plain-text `.diffactly` sessions; Insights inspector (similarity, line composition, 24-bucket clickable change map, word-frequency shifts, AI-writing tell scanner); optional BYO-model AI Humanizer, Academic Humanizer (LaTeX-safe), Blend slider, in-context passage rewrites, reference folders, and factual diff summaries; `diffactly` CLI and `git diff` external integration.
+
+## Official Links
+
+- Source repository & releases: https://github.com/QuantumKuba/Diffactly
+- Latest installers (v3.4.1): https://github.com/QuantumKuba/Diffactly/releases/latest
+- Issue tracker: https://github.com/QuantumKuba/Diffactly/issues

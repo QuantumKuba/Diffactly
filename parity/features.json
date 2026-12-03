@@ -6,7 +6,7 @@
   },
   "shared": {
     "$comment": "Used by both apps as is: a change here needs no port. If DiffactlyCore's public API changes, the desktop app only sees it once it is exposed in RPC.swift and desktop/src/renderer/lib/engine.ts.",
-    "paths": ["DiffactlyKit/**", "assets/**", "README.md", "LICENSE", "scripts/**", ".github/**", "parity/**", "AGENTS.md", "CLAUDE.md", ".claude/**", ".gitignore"]
+    "paths": ["DiffactlyKit/**", "assets/**", "website/**", "README.md", "LICENSE", "scripts/**", ".github/**", "parity/**", "AGENTS.md", "CLAUDE.md", ".claude/**", ".gitignore"]
   },
   "areas": {
     "comparison": {
